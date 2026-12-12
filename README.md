@@ -36,4 +36,4 @@ python medicolegal_econ_model.py
 
 If you use this code or model structure, please cite the accompanying manuscript:
 
-> Meetes, P., Yubonpan, C., & Jumlongkul, A. (2026). *Economic Evaluation of Tele-Forensic Hub-and-Spoke Models for Medicolegal Death Investigation*. Submitted to *Health Services and Outcomes Research Methodology*. Code repository: https://github.com/PHOBTHAM/tele-forensic-economic-evaluation
+> Meetes, P., Yubonpan, C., & Jumlongkul, A. (2026). *Economic Evaluation of Tele-Forensic Hub-and-Spoke Models for Medicolegal Death Investigation*. Submitted to *Health Services and Outcomes Research Methodology*. Code repository: https://github.com/phobtham-mee/tele-forensic-economic-evaluation

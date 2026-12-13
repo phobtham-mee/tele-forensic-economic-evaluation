@@ -1,0 +1,21 @@
+Parameter,Label,Low_Input,High_Input,Diff_at_Low_THB,Diff_at_High_THB,Spread_THB
+E_cost,"Composite discrepancy cost (E_cost)
+[0 – 500,000 THB]",0.0,500000.0,1499.0,-104850.99999999997,106349.99999999997
+P_err_GP,"GP discrepancy probability (P_err,GP)
+[25.0% – 75.0%]",0.25,0.75,-1771.0,-51771.0,50000.0
+P_err_Hyb_ext,"Hybrid spoke triage discrepancy (P_err,Hyb_ext)
+[10.0% – 43.0%]",0.1,0.43,-31500.999999999993,-8730.999999999993,22770.0
+p_aut,"Autopsy referral proportion (p_aut)
+[20.0% – 45.0%]",0.2,0.45,-18220.000000000004,-21745.000000000004,3525.0
+delta_scene,"Scene-evidence-loss penalty (delta_scene)
+[0.0% – 10.0%]",0.0,0.1,-21320.999999999993,-18220.999999999993,3100.0
+P_err_FP,"FP unresolved ceiling (P_err,FP)
+[0.0% – 10.0%]",0.0,0.1,-21320.999999999993,-18220.999999999993,3100.0
+C_tele_FP,"FP tele-supervision fee (C_tele,FP)
+[0 – 1,800 THB]",0.0,1800.0,-20370.999999999993,-18570.999999999993,1800.0
+C_aut_FP,"FP full autopsy fee (C_aut,FP)
+[3,000 – 6,000 THB]",3000.0,6000.0,-20235.999999999993,-19305.999999999993,930.0
+C_aut_GP,"GP full autopsy fee (C_aut,GP)
+[2,250 – 3,750 THB]",2250.0,3750.0,-19538.499999999993,-20003.499999999993,465.0
+C_trans,"Spoke-to-Hub transport cost (C_trans)
+[800 – 1,900 THB]",800.0,1900.0,-19956.999999999993,-19615.999999999993,341.0

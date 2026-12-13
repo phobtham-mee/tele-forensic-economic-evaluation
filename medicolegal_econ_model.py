@@ -3,11 +3,11 @@
 # Models: A (GP-led Status Quo), B (Localized FP-led), C (Tele-Forensic Hybrid)
 # Reproducibility: Fixed Random Seed = 42 | N_ITER = 10,000 | Python 3.11+
 # Dependencies: NumPy, pandas, Matplotlib (single-cell execution in Google Colab)
+# Figure Typography: LaTeX mathtext subscripts/superscripts (300 DPI)
 # ==============================================================================
 
 import math
 import os
-import shutil
 import numpy as np
 import pandas as pd
 import matplotlib.pyplot as plt
@@ -263,29 +263,69 @@ def main():
 
     # 5. OWSA & Structural Scenarios
     OWSA_RANGES = {
-        "E_cost": (0.0, 500000.0, "Composite discrepancy cost (E_cost)\n[0 – 500,000 THB]"),
-        "P_err_GP": (0.250, 0.750, "GP discrepancy probability (P_err,GP)\n[25.0% – 75.0%]"),
-        "P_err_Hyb_ext": (0.100, 0.430, "Hybrid spoke triage discrepancy (P_err,Hyb_ext)\n[10.0% – 43.0%]"),
-        "p_aut": (0.200, 0.450, "Autopsy referral proportion (p_aut)\n[20.0% – 45.0%]"),
-        "delta_scene": (0.000, 0.100, "Scene-evidence-loss penalty (delta_scene)\n[0.0% – 10.0%]"),
-        "P_err_FP": (0.000, 0.100, "FP unresolved ceiling (P_err,FP)\n[0.0% – 10.0%]"),
-        "C_tele_FP": (0.0, 1800.0, "FP tele-supervision fee (C_tele,FP)\n[0 – 1,800 THB]"),
-        "C_aut_FP": (3000.0, 6000.0, "FP full autopsy fee (C_aut,FP)\n[3,000 – 6,000 THB]"),
-        "C_aut_GP": (2250.0, 3750.0, "GP full autopsy fee (C_aut,GP)\n[2,250 – 3,750 THB]"),
-        "C_trans": (800.0, 1900.0, "Spoke-to-Hub transport cost (C_trans)\n[800 – 1,900 THB]"),
+        "E_cost": (
+            0.0, 500000.0,
+            "Composite discrepancy cost (E_cost)\n[0 – 500,000 THB]",
+            r"Composite discrepancy cost ($E_{\mathrm{cost}}$)" + "\n[0 – 500,000 THB]",
+        ),
+        "P_err_GP": (
+            0.250, 0.750,
+            "GP discrepancy probability (P_err,GP)\n[25.0% – 75.0%]",
+            r"GP discrepancy probability ($P_{\mathrm{err{,}GP}}$)" + "\n[25.0% – 75.0%]",
+        ),
+        "P_err_Hyb_ext": (
+            0.100, 0.430,
+            "Hybrid spoke triage discrepancy (P_err,Hyb_ext)\n[10.0% – 43.0%]",
+            r"Hybrid spoke triage discrepancy ($P_{\mathrm{err{,}Hyb{,}ext}}$)" + "\n[10.0% – 43.0%]",
+        ),
+        "p_aut": (
+            0.200, 0.450,
+            "Autopsy referral proportion (p_aut)\n[20.0% – 45.0%]",
+            r"Autopsy referral proportion ($p_{\mathrm{aut}}$)" + "\n[20.0% – 45.0%]",
+        ),
+        "delta_scene": (
+            0.000, 0.100,
+            "Scene-evidence-loss penalty (delta_scene)\n[0.0% – 10.0%]",
+            r"Scene-evidence-loss penalty ($\delta_{\mathrm{scene}}$)" + "\n[0.0% – 10.0%]",
+        ),
+        "P_err_FP": (
+            0.000, 0.100,
+            "FP unresolved ceiling (P_err,FP)\n[0.0% – 10.0%]",
+            r"FP unresolved ceiling ($P_{\mathrm{err{,}FP}}$)" + "\n[0.0% – 10.0%]",
+        ),
+        "C_tele_FP": (
+            0.0, 1800.0,
+            "FP tele-supervision fee (C_tele,FP)\n[0 – 1,800 THB]",
+            r"FP tele-supervision fee ($C_{\mathrm{tele{,}FP}}$)" + "\n[0 – 1,800 THB]",
+        ),
+        "C_aut_FP": (
+            3000.0, 6000.0,
+            "FP full autopsy fee (C_aut,FP)\n[3,000 – 6,000 THB]",
+            r"FP full autopsy fee ($C_{\mathrm{aut{,}FP}}$)" + "\n[3,000 – 6,000 THB]",
+        ),
+        "C_aut_GP": (
+            2250.0, 3750.0,
+            "GP full autopsy fee (C_aut,GP)\n[2,250 – 3,750 THB]",
+            r"GP full autopsy fee ($C_{\mathrm{aut{,}GP}}$)" + "\n[2,250 – 3,750 THB]",
+        ),
+        "C_trans": (
+            800.0, 1900.0,
+            "Spoke-to-Hub transport cost (C_trans)\n[800 – 1,900 THB]",
+            r"Spoke-to-Hub transport cost ($C_{\mathrm{trans}}$)" + "\n[800 – 1,900 THB]",
+        ),
     }
     base_diff_CA = res_base["TC_C"] - res_base["TC_A"]
     owsa_df = pd.DataFrame([
         {
-            "Parameter": k, "Label": lbl, "Low_Input": lo, "High_Input": hi,
+            "Parameter": k, "Label": lbl, "PlotLabel": plbl, "Low_Input": lo, "High_Input": hi,
             "Diff_at_Low_THB": evaluate_models({**BASE, k: lo})["TC_C"] - evaluate_models({**BASE, k: lo})["TC_A"],
             "Diff_at_High_THB": evaluate_models({**BASE, k: hi})["TC_C"] - evaluate_models({**BASE, k: hi})["TC_A"],
             "Spread_THB": abs((evaluate_models({**BASE, k: hi})["TC_C"] - evaluate_models({**BASE, k: hi})["TC_A"]) -
                               (evaluate_models({**BASE, k: lo})["TC_C"] - evaluate_models({**BASE, k: lo})["TC_A"])),
         }
-        for k, (lo, hi, lbl) in OWSA_RANGES.items()
+        for k, (lo, hi, lbl, plbl) in OWSA_RANGES.items()
     ]).sort_values("Spread_THB", ascending=False).reset_index(drop=True)
-    owsa_df.to_csv(os.path.join(TABLE_DIR, "Table4A_OWSA_Tornado.csv"), index=False)
+    owsa_df.drop(columns=["PlotLabel"]).to_csv(os.path.join(TABLE_DIR, "Table4A_OWSA_Tornado.csv"), index=False)
 
     r_null = evaluate_models({**BASE, "P_err_Hyb_ext": 0.430})
     r_b1 = evaluate_models(BASE, fp_err_override=0.0)
@@ -339,60 +379,60 @@ def main():
     psa_df = pd.DataFrame([{"Metric": m, **summarize(a)} for m, a in psa_metrics])
     psa_df.to_csv(os.path.join(TABLE_DIR, "Table5_PSA_Summary_10k.csv"), index=False)
 
-    # 7. Figures (300 DPI, Publication-Grade Mathematical Subscripts/Superscripts)
-    # Figure 1: Decision Tree
-    fig, ax = plt.subplots(figsize=(11.8, 6.4))
-    ax.set_xlim(0, 11.8); ax.set_ylim(0, 6.4); ax.set_aspect("equal"); ax.axis("off")
-    ax.add_patch(patches.Rectangle((0.25, 2.95), 0.50, 0.50, facecolor="#333333", edgecolor="black", zorder=5))
-    ax.text(0.50, 2.78, "Decision\nNode", ha="center", va="top", fontsize=9, fontweight="bold")
-    ax.plot([0.75, 1.15], [3.20, 3.20], color="#333333", lw=2.0, zorder=3)
+    # 7. Figures (300 DPI, LaTeX mathtext formatting)
+    # Figure 1
+    fig, ax = plt.subplots(figsize=(11.2, 6.2))
+    ax.set_xlim(0, 11.2); ax.set_ylim(0, 6.2); ax.set_aspect("equal"); ax.axis("off")
+    ax.add_patch(patches.Rectangle((0.25, 2.85), 0.50, 0.50, facecolor="#333333", edgecolor="black", zorder=5))
+    ax.text(0.50, 2.68, "Decision\nNode", ha="center", va="top", fontsize=9, fontweight="bold")
+    ax.plot([0.75, 1.15], [3.10, 3.10], color="#333333", lw=2.0, zorder=3)
     models_spec = [
-        (5.20, "Model A: GP-led Status Quo\n($C_{\\mathrm{A}}$ = 2,130 THB | $P_{\\mathrm{err,A}}$ = 43.0%)", COL_A,
-         "External only (69%): GP | $P_{\\mathrm{err}}$ = 43.0%",
-         "Full Autopsy (31%): GP | $P_{\\mathrm{err}}$ = 43.0%"),
-        (3.20, "Model B: Localized FP-led\n($C_{\\mathrm{B}}$ = 3,195 THB | $P_{\\mathrm{err,B}}$ = 5.0%)", COL_B,
-         "External only (69%): On-site FP | $P_{\\mathrm{err}}$ = 5.0%",
-         "Full Autopsy (31%): On-site FP | $P_{\\mathrm{err}}$ = 5.0%"),
-        (1.20, "Model C: Tele-Forensic Hybrid\n($C_{\\mathrm{C}}$ = 3,629 THB | $P_{\\mathrm{err,C}}$ = 21.73%)", COL_C,
-         "External only (69%): GP + Tele-FP | $P_{\\mathrm{err,Hyb,ext}}$ = 27.0%",
-         "Transfer + Hub FP Autopsy (31%) | $P_{\\mathrm{err,FP}} + \\delta_{\\mathrm{scene}}$ = 10.0%"),
+        (
+            5.10,
+            "Model A: GP-led Status Quo\n" + r"($C_A$ = 2,130 THB | $P_{\mathrm{error{,}A}}$ = 43.0%)",
+            COL_A,
+            r"External only (69%): GP | $P_{\mathrm{err{,}GP}}$ = 43.0%",
+            r"Full Autopsy (31%): GP | $P_{\mathrm{err{,}GP}}$ = 43.0%",
+        ),
+        (
+            3.10,
+            "Model B: Localized FP-led\n" + r"($C_B$ = 3,195 THB | $P_{\mathrm{error{,}B}}$ = 5.0%)",
+            COL_B,
+            r"External only (69%): On-site FP | $P_{\mathrm{err{,}FP}}$ = 5.0%",
+            r"Full Autopsy (31%): On-site FP | $P_{\mathrm{err{,}FP}}$ = 5.0%",
+        ),
+        (
+            1.10,
+            "Model C: Tele-Forensic Hybrid\n" + r"($C_C$ = 3,629 THB | $P_{\mathrm{error{,}C}}$ = 21.73%)",
+            COL_C,
+            r"External only (69%): GP + Tele-FP | $P_{\mathrm{err{,}Hyb{,}ext}}$ = 27.0%",
+            r"Transfer + Hub FP Autopsy (31%) | $P_{\mathrm{err{,}Hyb{,}aut}}$ = 10.0%",
+        ),
     ]
     for y_m, m_title, col, txt_ext, txt_aut in models_spec:
-        ax.plot([1.15, 1.15, 4.15], [3.20, y_m, y_m], color=col, lw=2.0, zorder=2)
-        ax.text(2.68, y_m, m_title, color=col, fontweight="bold", fontsize=8.6, ha="center", va="center",
+        ax.plot([1.15, 1.15, 4.15], [3.10, y_m, y_m], color=col, lw=2.0, zorder=2)
+        ax.text(2.68, y_m, m_title, color=col, fontweight="bold", fontsize=8.8, ha="center", va="center",
                 bbox=dict(boxstyle="round,pad=0.35", fc="white", ec=col, lw=1.3), zorder=6)
         ax.add_patch(patches.Circle((4.30, y_m), 0.16, facecolor=col, edgecolor="black", zorder=5))
         y_up, y_dn = y_m + 0.44, y_m - 0.44
-        ax.plot([4.46, 6.35], [y_m, y_up], color=col, lw=1.6, ls="-")
-        ax.plot([4.46, 6.35], [y_m, y_dn], color=col, lw=1.6, ls="--")
-        ax.add_patch(patches.Polygon([[6.35, y_up], [6.61, y_up + 0.14], [6.61, y_up - 0.14]], facecolor=col, edgecolor="black"))
-        ax.add_patch(patches.Polygon([[6.35, y_dn], [6.61, y_dn + 0.14], [6.61, y_dn - 0.14]], facecolor=col, edgecolor="black"))
-        ax.text(6.77, y_up, txt_ext, va="center", fontsize=8.8)
-        ax.text(6.77, y_dn, txt_aut, va="center", fontsize=8.8)
+        ax.plot([4.46, 6.60], [y_m, y_up], color=col, lw=1.6, ls="-")
+        ax.plot([4.46, 6.60], [y_m, y_dn], color=col, lw=1.6, ls="--")
+        ax.add_patch(patches.Polygon([[6.60, y_up], [6.86, y_up + 0.14], [6.86, y_up - 0.14]], facecolor=col, edgecolor="black"))
+        ax.add_patch(patches.Polygon([[6.60, y_dn], [6.86, y_dn + 0.14], [6.86, y_dn - 0.14]], facecolor=col, edgecolor="black"))
+        ax.text(7.02, y_up, txt_ext, va="center", fontsize=8.8)
+        ax.text(7.02, y_dn, txt_aut, va="center", fontsize=8.8)
     ax.plot([0.30, 0.85], [0.22, 0.22], color="#333333", lw=1.6, ls="-")
-    ax.text(0.98, 0.22, "Solid branch: External exam only ($1 - p_{\\mathrm{aut}}$ = 69.0%)", va="center", fontsize=8.5)
-    ax.plot([5.80, 6.35], [0.22, 0.22], color="#333333", lw=1.6, ls="--")
-    ax.text(6.48, 0.22, "Dashed branch: Full autopsy referral ($p_{\\mathrm{aut}}$ = 31.0%)", va="center", fontsize=8.5)
+    ax.text(0.98, 0.22, r"Solid branch: External exam only ($1 - p_{\mathrm{aut}}$ = 69.0%)", va="center", fontsize=8.5)
+    ax.plot([5.70, 6.25], [0.22, 0.22], color="#333333", lw=1.6, ls="--")
+    ax.text(6.38, 0.22, r"Dashed branch: Full autopsy referral ($p_{\mathrm{aut}}$ = 31.0%)", va="center", fontsize=8.5)
     ax.set_title("Figure 1. Decision-Analytic Tree of Thai Medicolegal Death Investigation Models (2025 THB)", pad=8)
     plt.tight_layout()
     plt.savefig(os.path.join(FIG_DIR, "Figure1_Decision_Tree.png"), bbox_inches="tight")
     plt.close()
 
-    # Figure 2: Tornado OWSA
-    OWSA_PLOT_LABELS = {
-        "E_cost": "Composite discrepancy cost ($E_{\\mathrm{cost}}$)\n[0 – 500,000 THB]",
-        "P_err_GP": "GP discrepancy probability ($P_{\\mathrm{err,GP}}$)\n[25.0% – 75.0%]",
-        "P_err_Hyb_ext": "Hybrid spoke triage discrepancy ($P_{\\mathrm{err,Hyb,ext}}$)\n[10.0% – 43.0%]",
-        "p_aut": "Autopsy referral proportion ($p_{\\mathrm{aut}}$)\n[20.0% – 45.0%]",
-        "delta_scene": "Scene-evidence-loss penalty ($\\delta_{\\mathrm{scene}}$)\n[0.0% – 10.0%]",
-        "P_err_FP": "FP unresolved ceiling ($P_{\\mathrm{err,FP}}$)\n[0.0% – 10.0%]",
-        "C_tele_FP": "FP tele-supervision fee ($C_{\\mathrm{tele,FP}}$)\n[0 – 1,800 THB]",
-        "C_aut_FP": "FP full autopsy fee ($C_{\\mathrm{aut,FP}}$)\n[3,000 – 6,000 THB]",
-        "C_aut_GP": "GP full autopsy fee ($C_{\\mathrm{aut,GP}}$)\n[2,250 – 3,750 THB]",
-        "C_trans": "Spoke-to-Hub transport cost ($C_{\\mathrm{trans}}$)\n[800 – 1,900 THB]",
-    }
+    # Figure 2
     owsa_plot = owsa_df.iloc[::-1].reset_index(drop=True)
-    fig, ax = plt.subplots(figsize=(9.8, 6.4))
+    fig, ax = plt.subplots(figsize=(9.5, 6.2))
     for i, row in owsa_plot.iterrows():
         ax.barh(i, (row["Diff_at_Low_THB"] - base_diff_CA) / 1000.0, left=base_diff_CA / 1000.0,
                 height=0.62, color=COL_B, alpha=0.85, label="Low parameter bound" if i == 0 else "")
@@ -401,8 +441,8 @@ def main():
     ax.axvline(base_diff_CA / 1000.0, color="black", lw=1.3, ls="--", label=f"Base case ({base_diff_CA:,.0f} THB)")
     ax.axvline(0.0, color="#444444", lw=1.2, ls="-", label="Cost-neutrality threshold (0 THB)")
     ax.set_yticks(range(len(owsa_plot)))
-    ax.set_yticklabels([OWSA_PLOT_LABELS[k] for k in owsa_plot["Parameter"]], fontsize=8.8)
-    ax.set_xlabel("Incremental Variable Societal Cost: $TC_{\\mathrm{C}} - TC_{\\mathrm{A}}$ (Thousand 2025 THB / Case)\n← Favors Model C (Cost-Saving)  |  Favors Model A →")
+    ax.set_yticklabels(owsa_plot["PlotLabel"], fontsize=8.8)
+    ax.set_xlabel(r"Incremental Variable Societal Cost: $TC_C - TC_A$ (Thousand 2025 THB / Case)" + "\n← Favors Model C (Cost-Saving)  |  Favors Model A →")
     ax.set_title("Figure 2. One-Way Sensitivity Analysis (Tornado Diagram): Model C vs. Model A")
     ax.legend(loc="lower left", frameon=True, facecolor="white")
     ax.grid(axis="x", ls=":", alpha=0.5)
@@ -410,34 +450,34 @@ def main():
     plt.savefig(os.path.join(FIG_DIR, "Figure2_Tornado_OWSA.png"), bbox_inches="tight")
     plt.close()
 
-    # Figure 3: Threshold & Two-Way Matrix
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(13.2, 5.3), gridspec_kw={"width_ratios": [1.15, 1.0]})
+    # Figure 3
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(13, 5.2), gridspec_kw={"width_ratios": [1.15, 1.0]})
     ec_vec = np.linspace(0, 140000, 281)
     ax1.plot(ec_vec / 1000, (res_base["C_A"] + res_base["P_err_A"] * ec_vec) / 1000, color=COL_A, lw=2.2, label="Model A (GP-led)")
-    ax1.plot(ec_vec / 1000, (res_base["C_C"] + res_base["P_err_C"] * ec_vec) / 1000, color=COL_C, lw=2.2, label="Model C (Hybrid, $FC_{\\mathrm{C}}$ = 0)")
-    ax1.plot(ec_vec / 1000, (res_base["C_C"] + 2000.0 + res_base["P_err_C"] * ec_vec) / 1000, color=COL_C, lw=1.8, ls="--", label="Model C (Hybrid, $FC_{\\mathrm{C}}$ = 200k/yr, $N$ = 100)")
+    ax1.plot(ec_vec / 1000, (res_base["C_C"] + res_base["P_err_C"] * ec_vec) / 1000, color=COL_C, lw=2.2, label=r"Model C (Hybrid, $FC_C$ = 0)")
+    ax1.plot(ec_vec / 1000, (res_base["C_C"] + 2000.0 + res_base["P_err_C"] * ec_vec) / 1000, color=COL_C, lw=1.8, ls="--", label=r"Model C (Hybrid, $FC_C$ = 200k/yr, $N$ = 100)")
     ax1.plot(ec_vec / 1000, (res_base["C_B"] + res_base["P_err_B"] * ec_vec) / 1000, color=COL_B, lw=2.2, label="Model B (Localized FP-led, var. only)")
     ax1.axvline(7.047, color=COL_C, lw=1.1, ls=":", alpha=0.85)
     ax1.axvline(16.450, color=COL_C, lw=1.1, ls="-.", alpha=0.75)
-    ax1.annotate("$E^{*}$ = 7,047 THB\n($FC_{\\mathrm{C}}$ = 0)", xy=(7.05, 5.16), xytext=(24, 34),
+    ax1.annotate(r"$E^*$ = 7,047 THB" + "\n" + r"($FC_C$ = 0)", xy=(7.05, 5.16), xytext=(24, 34),
                  arrowprops=dict(arrowstyle="->", color=COL_C, lw=1.2), fontsize=8.5, color=COL_C, fontweight="bold",
-                 bbox=dict(boxstyle="round,pad=0.22", fc="white", ec=COL_C, alpha=0.9))
-    ax1.annotate("$E^{*}$ = 16,450 THB\n($FC_{\\mathrm{C}}$ = 200k/yr)", xy=(16.45, 9.20), xytext=(72, 13.5),
+                 bbox=dict(boxstyle="round,pad=0.2", fc="white", ec=COL_C, alpha=0.9))
+    ax1.annotate(r"$E^*$ = 16,450 THB" + "\n" + r"($FC_C$ = 200k/yr)", xy=(16.45, 9.20), xytext=(72, 13.5),
                  arrowprops=dict(arrowstyle="->", color=COL_C, lw=1.2), fontsize=8.5, color=COL_C,
-                 bbox=dict(boxstyle="round,pad=0.22", fc="white", ec=COL_C, alpha=0.9))
+                 bbox=dict(boxstyle="round,pad=0.2", fc="white", ec=COL_C, alpha=0.9))
     ax1.set_xlim(0, 140)
-    ax1.set_xlabel("Composite Discrepancy Cost, $E_{\\mathrm{cost}}$ (Thousand 2025 THB)")
+    ax1.set_xlabel(r"Composite Discrepancy Cost, $E_{\mathrm{cost}}$ (Thousand 2025 THB)")
     ax1.set_ylabel("Expected Societal Cost per Case (Thousand 2025 THB)")
-    ax1.set_title("A. One-Way Threshold Analysis Across $E_{\\mathrm{cost}}$")
+    ax1.set_title(r"A. One-Way Threshold Analysis Across $E_{\mathrm{cost}}$")
     ax1.legend(loc="upper left", frameon=True, facecolor="white", fontsize=8.2)
     ax1.grid(ls=":", alpha=0.5)
 
     ax2.imshow(np.log10(matrix_inv), cmap="YlGnBu", aspect="auto")
     ax2.set_xticks(range(len(ecost_list))); ax2.set_xticklabels([f"{e//1000}k" for e in ecost_list])
     ax2.set_yticks(range(len(delta_fc_list))); ax2.set_yticklabels([f"{d/1e6:.1f}M" for d in delta_fc_list])
-    ax2.set_xlabel("Composite Discrepancy Cost, $E_{\\mathrm{cost}}$ (2025 THB)")
-    ax2.set_ylabel("Incremental Annual Fixed Cost, $\\Delta FC$ (2025 THB/yr)")
-    ax2.set_title("B. Break-Even Annual Volume $N^{*}_{\\mathrm{inv}}$ ($N^{*}_{\\mathrm{aut}}$)\nTransition from Model C to Model B")
+    ax2.set_xlabel(r"Composite Discrepancy Cost, $E_{\mathrm{cost}}$ (2025 THB)")
+    ax2.set_ylabel(r"Incremental Annual Fixed Cost, $\Delta FC$ (2025 THB/yr)")
+    ax2.set_title(r"B. Break-Even Annual Volume $N^*_{\mathrm{inv}}$ ($N^*_{\mathrm{aut}}$)" + "\nTransition from Model C to Model B")
     for i in range(len(delta_fc_list)):
         for j in range(len(ecost_list)):
             n_inv = int(matrix_inv[i, j])
@@ -449,7 +489,7 @@ def main():
     plt.savefig(os.path.join(FIG_DIR, "Figure3_Threshold_and_TwoWay_Matrix.png"), bbox_inches="tight")
     plt.close()
 
-    # Figure 4: PSA Cost-Optimality Curves
+    # Figure 4
     ec_grid = np.linspace(0, 300000, 301)
     p_c_fc0, p_c_fc200, p_opt_A, p_opt_B, p_opt_C = [], [], [], [], []
     for ec in ec_grid:
@@ -463,27 +503,27 @@ def main():
         p_opt_B.append(np.mean(idx_fc == 1) * 100)
         p_opt_C.append(np.mean(idx_fc == 2) * 100)
 
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(12.6, 5.1), sharey=True)
-    ax1.plot(ec_grid / 1000, p_c_fc0, color=COL_C, lw=2.3, label="Model C vs. A (Existing hub, $FC_{\\mathrm{C}}$ = 0)")
-    ax1.plot(ec_grid / 1000, p_c_fc200, color=COL_C, lw=2.0, ls="--", label="Model C vs. A (New hub, $FC_{\\mathrm{C}}$ = 200k/yr, $N$ = 100)")
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(12.5, 5.0), sharey=True)
+    ax1.plot(ec_grid / 1000, p_c_fc0, color=COL_C, lw=2.3, label=r"Model C vs. A (Existing hub, $FC_C$ = 0)")
+    ax1.plot(ec_grid / 1000, p_c_fc200, color=COL_C, lw=2.0, ls="--", label=r"Model C vs. A (New hub, $FC_C$ = 200k/yr, $N$ = 100)")
     ax1.axhline(95, color="#555555", lw=1.0, ls=":", label="95% probability benchmark")
     ax1.axvline(100, color="#888888", lw=1.0, ls="-.", alpha=0.7)
-    ax1.text(105, 50, "Base-case\n$E_{\\mathrm{cost}}$ = 100k", fontsize=8.5, color="#444444",
-             bbox=dict(boxstyle="round,pad=0.22", fc="white", ec="#cccccc", alpha=0.9))
-    ax1.set_xlabel("Composite Discrepancy Cost, $E_{\\mathrm{cost}}$ (Thousand 2025 THB)")
+    ax1.text(105, 50, "Base-case\n" + r"$E_{\mathrm{cost}}$ = 100k", fontsize=8.5, color="#444444",
+             bbox=dict(boxstyle="round,pad=0.2", fc="white", ec="#cccccc", alpha=0.9))
+    ax1.set_xlabel(r"Composite Discrepancy Cost, $E_{\mathrm{cost}}$ (Thousand 2025 THB)")
     ax1.set_ylabel("Probability of Being Cost-Optimal (%)")
     ax1.set_title("A. Workforce-Constrained Rural Setting\n(Model C vs. Model A Only)")
     ax1.set_ylim(-2, 104)
-    ax1.legend(loc="lower right", frameon=True, facecolor="white", fontsize=8.4)
+    ax1.legend(loc="lower right", frameon=True, facecolor="white", fontsize=8.5)
     ax1.grid(ls=":", alpha=0.5)
 
     ax2.plot(ec_grid / 1000, p_opt_A, color=COL_A, lw=2.2, label="Model A (GP-led Status Quo)")
-    ax2.plot(ec_grid / 1000, p_opt_C, color=COL_C, lw=2.2, label="Model C (Hybrid, $FC_{\\mathrm{C}}$ = 200k/yr)")
-    ax2.plot(ec_grid / 1000, p_opt_B, color=COL_B, lw=2.2, label="Model B (Localized FP, $\\Delta FC$ = 1.0M/yr)")
+    ax2.plot(ec_grid / 1000, p_opt_C, color=COL_C, lw=2.2, label=r"Model C (Hybrid, $FC_C$ = 200k/yr)")
+    ax2.plot(ec_grid / 1000, p_opt_B, color=COL_B, lw=2.2, label=r"Model B (Localized FP, $\Delta FC$ = 1.0M/yr)")
     ax2.axvline(100, color="#888888", lw=1.0, ls="-.", alpha=0.7)
-    ax2.set_xlabel("Composite Discrepancy Cost, $E_{\\mathrm{cost}}$ (Thousand 2025 THB)")
-    ax2.set_title("B. Unconstrained Comparison with Amortized Fixed Cost\n(Reference District Volume $N$ = 100 Cases/Year)")
-    ax2.legend(loc="center right", frameon=True, facecolor="white", fontsize=8.4)
+    ax2.set_xlabel(r"Composite Discrepancy Cost, $E_{\mathrm{cost}}$ (Thousand 2025 THB)")
+    ax2.set_title("B. Unconstrained Comparison with Amortized Fixed Cost\n" + r"(Reference District Volume $N$ = 100 Cases/Year)")
+    ax2.legend(loc="center right", frameon=True, facecolor="white", fontsize=8.5)
     ax2.grid(ls=":", alpha=0.5)
     plt.suptitle("Figure 4. Probabilistic Sensitivity Analysis: Cost-Optimality Probability Curves (10,000 Iterations)", y=1.02, fontsize=11.5, fontweight="bold")
     plt.tight_layout()

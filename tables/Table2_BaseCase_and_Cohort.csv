@@ -1,4 +1,0 @@
-Model,Direct_Variable_Cost_THB,Discrepancy_Prob_Pct,Discrepancies_per_10k,Downstream_Cost_THB,Total_Variable_Societal_Cost_THB,Incremental_Cost_vs_A_THB,Discrepancies_Averted_per_10k_vs_A
-Model A (GP-led Status Quo),2130.0,42.99999999999999,4299.999999999999,42999.99999999999,45129.99999999999,0.0,0.0
-Model C (Tele-Forensic Hybrid),3629.0,21.73,2173.0,21730.0,25359.0,-19770.999999999993,2126.9999999999995
-Model B (Localized FP-led),3195.0,5.0,499.99999999999994,5000.0,8195.0,-36934.99999999999,3799.9999999999995

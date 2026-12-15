@@ -1,9 +1,14 @@
 # ==============================================================================
 # MASTER PYTHON SCRIPT: ECONOMIC EVALUATION OF THAI MEDICOLEGAL MODELS (2025 THB)
+# Version: v1.0.0 | License: MIT
+# Authors: Phobtham Meetes, Chatngern Yubonpan, Arnon Jumlongkul
+# Repository: https://github.com/phobtham-mee/tele-forensic-economic-evaluation
+# Archive (Zenodo): https://doi.org/10.5281/zenodo.25144934
 # Models: A (GP-led Status Quo), B (Localized FP-led), C (Tele-Forensic Hybrid)
 # Reproducibility: Fixed Random Seed = 42 | N_ITER = 10,000 | Python 3.11+
 # Dependencies: NumPy, pandas, Matplotlib (single-cell execution in Google Colab)
-# Figure Typography: LaTeX mathtext subscripts/superscripts (300 DPI)
+# Figure Style: Publication-ready, balanced layout, no embedded figure titles,
+#               LaTeX mathtext subscripts/superscripts (300 DPI)
 # ==============================================================================
 
 import math
@@ -30,14 +35,21 @@ plt.rcParams.update({
     "font.family": "DejaVu Sans",
     "mathtext.fontset": "dejavusans",
     "font.size": 10,
-    "axes.titlesize": 11,
+    "axes.titlesize": 10.5,
     "axes.titleweight": "bold",
     "axes.labelsize": 10,
-    "legend.fontsize": 9,
+    "xtick.labelsize": 9.2,
+    "ytick.labelsize": 9.2,
+    "legend.fontsize": 8.6,
     "figure.dpi": 150,
     "savefig.dpi": 300,
+    "savefig.facecolor": "white",
+    "figure.facecolor": "white",
+    "axes.facecolor": "white",
     "axes.spines.top": False,
     "axes.spines.right": False,
+    "axes.edgecolor": "#333333",
+    "axes.linewidth": 0.9,
 })
 
 # Colorblind-safe Okabe-Ito palette
@@ -339,8 +351,8 @@ def main():
         ("(b1) Preventable FP Error Only (P_err,FP = 0.0%)", r_b1["TC_A"], r_b1["TC_B"], r_b1["TC_C"]),
         ("(b2) Inconclusive FP Penalty = 0% of E_cost", r_b2["TC_A"], r_b2["TC_B"], r_b2["TC_C"]),
         ("(b3) Inconclusive FP Penalty = 25% of E_cost", r_b3["TC_A"], r_b3["TC_B"], r_b3["TC_C"]),
-        ("(c1) New Model C Setup (FC_C = 200k/yr, N = 100)", res_base["TC_A"], res_base["TC_B"], res_base["TC_C"] + 2000.0),
-        ("(c2) New Model C Setup (FC_C = 500k/yr, N = 100)", res_base["TC_A"], res_base["TC_B"], res_base["TC_C"] + 5000.0),
+        ("(c1) New Model C Setup (FC_C = 200k/yr, N = 100)", res_base["TC_A"], res_base["TC_B"], res_base["TC_C"] + BASE["FC_C_new"] / BASE["N_ref"]),
+        ("(c2) New Model C Setup (FC_C = 500k/yr, N = 100)", res_base["TC_A"], res_base["TC_B"], res_base["TC_C"] + 500000.0 / BASE["N_ref"]),
         ("(d) Model B Incurs Equivalent Body Transport", r_d["TC_A"], r_d["TC_B"], r_d["TC_C"]),
     ], columns=["Scenario", "TC_A_THB", "TC_B_THB", "TC_C_THB"])
     scen_df["Diff_C_minus_A_THB"] = scen_df["TC_C_THB"] - scen_df["TC_A_THB"]
@@ -379,155 +391,319 @@ def main():
     psa_df = pd.DataFrame([{"Metric": m, **summarize(a)} for m, a in psa_metrics])
     psa_df.to_csv(os.path.join(TABLE_DIR, "Table5_PSA_Summary_10k.csv"), index=False)
 
-    # 7. Figures (300 DPI, LaTeX mathtext formatting)
-    # Figure 1
-    fig, ax = plt.subplots(figsize=(11.2, 6.2))
-    ax.set_xlim(0, 11.2); ax.set_ylim(0, 6.2); ax.set_aspect("equal"); ax.axis("off")
-    ax.add_patch(patches.Rectangle((0.25, 2.85), 0.50, 0.50, facecolor="#333333", edgecolor="black", zorder=5))
-    ax.text(0.50, 2.68, "Decision\nNode", ha="center", va="top", fontsize=9, fontweight="bold")
-    ax.plot([0.75, 1.15], [3.10, 3.10], color="#333333", lw=2.0, zorder=3)
+    # --------------------------------------------------------------------------
+    # 7. FIGURES (300 DPI, BALANCED LAYOUT, NO EMBEDDED "Figure X." HEADERS)
+    # --------------------------------------------------------------------------
+
+    # === FIGURE 1: Decision-Analytic Tree ===
+    fig, ax = plt.subplots(figsize=(11.3, 5.8))
+    ax.set_xlim(0.0, 11.3)
+    ax.set_ylim(0.0, 5.8)
+    ax.set_aspect("equal")
+    ax.axis("off")
+
+    # Root decision node (square) centered vertically on middle strategy
+    y_mid = 3.30
+    ax.add_patch(
+        patches.Rectangle((0.30, y_mid - 0.24), 0.48, 0.48,
+                          facecolor="#333333", edgecolor="#111111", lw=1.2, zorder=5)
+    )
+    ax.text(0.54, y_mid - 0.36, "Decision\nNode", ha="center", va="top",
+            fontsize=8.8, fontweight="bold", color="#222222")
+    ax.plot([0.78, 1.25], [y_mid, y_mid], color="#333333", lw=2.0, zorder=3)
+
     models_spec = [
         (
-            5.10,
-            "Model A: GP-led Status Quo\n" + r"($C_A$ = 2,130 THB | $P_{\mathrm{error{,}A}}$ = 43.0%)",
+            5.05,
+            "Model A: GP-led Status Quo\n"
+            + r"($C_A$ = 2,130 THB | $P_{\mathrm{error{,}A}}$ = 43.00%)",
             COL_A,
             r"External only (69%): GP | $P_{\mathrm{err{,}GP}}$ = 43.0%",
             r"Full Autopsy (31%): GP | $P_{\mathrm{err{,}GP}}$ = 43.0%",
         ),
         (
-            3.10,
-            "Model B: Localized FP-led\n" + r"($C_B$ = 3,195 THB | $P_{\mathrm{error{,}B}}$ = 5.0%)",
+            3.30,
+            "Model B: Localized FP-led\n"
+            + r"($C_B$ = 3,195 THB | $P_{\mathrm{error{,}B}}$ = 5.00%)",
             COL_B,
             r"External only (69%): On-site FP | $P_{\mathrm{err{,}FP}}$ = 5.0%",
             r"Full Autopsy (31%): On-site FP | $P_{\mathrm{err{,}FP}}$ = 5.0%",
         ),
         (
-            1.10,
-            "Model C: Tele-Forensic Hybrid\n" + r"($C_C$ = 3,629 THB | $P_{\mathrm{error{,}C}}$ = 21.73%)",
+            1.55,
+            "Model C: Tele-Forensic Hybrid\n"
+            + r"($C_C$ = 3,629 THB | $P_{\mathrm{error{,}C}}$ = 21.73%)",
             COL_C,
             r"External only (69%): GP + Tele-FP | $P_{\mathrm{err{,}Hyb{,}ext}}$ = 27.0%",
             r"Transfer + Hub FP Autopsy (31%) | $P_{\mathrm{err{,}Hyb{,}aut}}$ = 10.0%",
         ),
     ]
+
     for y_m, m_title, col, txt_ext, txt_aut in models_spec:
-        ax.plot([1.15, 1.15, 4.15], [3.10, y_m, y_m], color=col, lw=2.0, zorder=2)
-        ax.text(2.68, y_m, m_title, color=col, fontweight="bold", fontsize=8.8, ha="center", va="center",
-                bbox=dict(boxstyle="round,pad=0.35", fc="white", ec=col, lw=1.3), zorder=6)
-        ax.add_patch(patches.Circle((4.30, y_m), 0.16, facecolor=col, edgecolor="black", zorder=5))
-        y_up, y_dn = y_m + 0.44, y_m - 0.44
-        ax.plot([4.46, 6.60], [y_m, y_up], color=col, lw=1.6, ls="-")
-        ax.plot([4.46, 6.60], [y_m, y_dn], color=col, lw=1.6, ls="--")
-        ax.add_patch(patches.Polygon([[6.60, y_up], [6.86, y_up + 0.14], [6.86, y_up - 0.14]], facecolor=col, edgecolor="black"))
-        ax.add_patch(patches.Polygon([[6.60, y_dn], [6.86, y_dn + 0.14], [6.86, y_dn - 0.14]], facecolor=col, edgecolor="black"))
-        ax.text(7.02, y_up, txt_ext, va="center", fontsize=8.8)
-        ax.text(7.02, y_dn, txt_aut, va="center", fontsize=8.8)
-    ax.plot([0.30, 0.85], [0.22, 0.22], color="#333333", lw=1.6, ls="-")
-    ax.text(0.98, 0.22, r"Solid branch: External exam only ($1 - p_{\mathrm{aut}}$ = 69.0%)", va="center", fontsize=8.5)
-    ax.plot([5.70, 6.25], [0.22, 0.22], color="#333333", lw=1.6, ls="--")
-    ax.text(6.38, 0.22, r"Dashed branch: Full autopsy referral ($p_{\mathrm{aut}}$ = 31.0%)", va="center", fontsize=8.5)
-    ax.set_title("Figure 1. Decision-Analytic Tree of Thai Medicolegal Death Investigation Models (2025 THB)", pad=8)
-    plt.tight_layout()
-    plt.savefig(os.path.join(FIG_DIR, "Figure1_Decision_Tree.png"), bbox_inches="tight")
+        ax.plot([1.25, 1.25, 4.90], [y_mid, y_m, y_m], color=col, lw=2.0, zorder=2)
+        ax.text(
+            3.05, y_m, m_title, color=col, fontweight="bold", fontsize=8.8,
+            ha="center", va="center", linespacing=1.35,
+            bbox=dict(boxstyle="round,pad=0.38", fc="white", ec=col, lw=1.4),
+            zorder=6,
+        )
+        ax.add_patch(
+            patches.Circle((5.05, y_m), 0.16, facecolor=col, edgecolor="#111111", lw=1.1, zorder=5)
+        )
+        y_up, y_dn = y_m + 0.42, y_m - 0.42
+        ax.plot([5.21, 6.70], [y_m, y_up], color=col, lw=1.7, ls="-", zorder=3)
+        ax.plot([5.21, 6.70], [y_m, y_dn], color=col, lw=1.7, ls="--", zorder=3)
+        ax.add_patch(
+            patches.Polygon([[6.70, y_up], [6.96, y_up + 0.13], [6.96, y_up - 0.13]],
+                            facecolor=col, edgecolor="#111111", lw=1.0, zorder=5)
+        )
+        ax.add_patch(
+            patches.Polygon([[6.70, y_dn], [6.96, y_dn + 0.13], [6.96, y_dn - 0.13]],
+                            facecolor=col, edgecolor="#111111", lw=1.0, zorder=5)
+        )
+        ax.text(7.12, y_up, txt_ext, va="center", ha="left", fontsize=8.8, color="#1A1A1A")
+        ax.text(7.12, y_dn, txt_aut, va="center", ha="left", fontsize=8.8, color="#1A1A1A")
+
+    # Balanced footer legend box aligned flush with outer visual bounds
+    ax.add_patch(
+        patches.FancyBboxPatch(
+            (0.30, 0.14), 10.68, 0.54,
+            boxstyle="round,pad=0.06", facecolor="#F8F9FA", edgecolor="#D0D5DD", lw=1.0, zorder=1
+        )
+    )
+    ax.plot([0.85, 1.45], [0.41, 0.41], color="#333333", lw=1.8, ls="-", zorder=2)
+    ax.text(1.62, 0.41, r"Solid branch: External exam only ($1 - p_{\mathrm{aut}}$ = 69.0%)",
+            va="center", ha="left", fontsize=8.7, color="#222222", zorder=2)
+    ax.plot([6.15, 6.75], [0.41, 0.41], color="#333333", lw=1.8, ls="--", zorder=2)
+    ax.text(6.92, 0.41, r"Dashed branch: Full autopsy referral ($p_{\mathrm{aut}}$ = 31.0%)",
+            va="center", ha="left", fontsize=8.7, color="#222222", zorder=2)
+
+    plt.subplots_adjust(left=0.01, right=0.99, top=0.98, bottom=0.02)
+    plt.savefig(os.path.join(FIG_DIR, "Figure1_Decision_Tree.png"), bbox_inches="tight", pad_inches=0.12)
     plt.close()
 
-    # Figure 2
+    # === FIGURE 2: Tornado Diagram (OWSA) ===
     owsa_plot = owsa_df.iloc[::-1].reset_index(drop=True)
-    fig, ax = plt.subplots(figsize=(9.5, 6.2))
+    fig, ax = plt.subplots(figsize=(9.8, 6.2))
+    y_pos = np.arange(len(owsa_plot))
+
     for i, row in owsa_plot.iterrows():
-        ax.barh(i, (row["Diff_at_Low_THB"] - base_diff_CA) / 1000.0, left=base_diff_CA / 1000.0,
-                height=0.62, color=COL_B, alpha=0.85, label="Low parameter bound" if i == 0 else "")
-        ax.barh(i, (row["Diff_at_High_THB"] - base_diff_CA) / 1000.0, left=base_diff_CA / 1000.0,
-                height=0.62, color=COL_A, alpha=0.85, label="High parameter bound" if i == 0 else "")
-    ax.axvline(base_diff_CA / 1000.0, color="black", lw=1.3, ls="--", label=f"Base case ({base_diff_CA:,.0f} THB)")
-    ax.axvline(0.0, color="#444444", lw=1.2, ls="-", label="Cost-neutrality threshold (0 THB)")
-    ax.set_yticks(range(len(owsa_plot)))
-    ax.set_yticklabels(owsa_plot["PlotLabel"], fontsize=8.8)
-    ax.set_xlabel(r"Incremental Variable Societal Cost: $TC_C - TC_A$ (Thousand 2025 THB / Case)" + "\n← Favors Model C (Cost-Saving)  |  Favors Model A →")
-    ax.set_title("Figure 2. One-Way Sensitivity Analysis (Tornado Diagram): Model C vs. Model A")
-    ax.legend(loc="lower left", frameon=True, facecolor="white")
-    ax.grid(axis="x", ls=":", alpha=0.5)
-    plt.tight_layout()
-    plt.savefig(os.path.join(FIG_DIR, "Figure2_Tornado_OWSA.png"), bbox_inches="tight")
+        ax.barh(
+            i, (row["Diff_at_Low_THB"] - base_diff_CA) / 1000.0,
+            left=base_diff_CA / 1000.0, height=0.60,
+            color=COL_B, alpha=0.88, edgecolor="white", linewidth=0.6,
+            label="Low parameter bound" if i == 0 else "",
+        )
+        ax.barh(
+            i, (row["Diff_at_High_THB"] - base_diff_CA) / 1000.0,
+            left=base_diff_CA / 1000.0, height=0.60,
+            color=COL_A, alpha=0.88, edgecolor="white", linewidth=0.6,
+            label="High parameter bound" if i == 0 else "",
+        )
+
+    ax.axvline(base_diff_CA / 1000.0, color="#111111", lw=1.35, ls="--",
+               label=f"Base case ({base_diff_CA:,.0f} THB)")
+    ax.axvline(0.0, color="#444444", lw=1.25, ls="-",
+               label="Cost-neutrality threshold (0 THB)")
+
+    ax.set_yticks(y_pos)
+    ax.set_yticklabels(owsa_plot["PlotLabel"], fontsize=8.8, linespacing=1.25)
+    ax.set_xlim(-114, 24)
+    ax.set_ylim(-0.65, len(owsa_plot) - 0.30)
+    ax.set_xticks([-100, -80, -60, -40, -20, 0, 20])
+    ax.set_xlabel(
+        r"Incremental Variable Societal Cost: $TC_C - TC_A$ (Thousand 2025 THB / Case)",
+        labelpad=10,
+    )
+
+    # Directional cues cleanly placed above the plot, anchored accurately to 0 THB
+    ax.annotate(
+        "← Favors Model C (Cost-Saving)",
+        xy=(-3.0, 1.02), xycoords=("data", "axes fraction"),
+        ha="right", va="bottom", fontsize=8.8, fontweight="bold", color=COL_C,
+        annotation_clip=False,
+    )
+    ax.annotate(
+        "Favors Model A →",
+        xy=(2.5, 1.02), xycoords=("data", "axes fraction"),
+        ha="left", va="bottom", fontsize=8.8, fontweight="bold", color=COL_A,
+        annotation_clip=False,
+    )
+
+    ax.legend(loc="lower left", frameon=True, facecolor="white", edgecolor="#D0D5DD",
+              framealpha=0.96, borderpad=0.6)
+    ax.grid(axis="x", ls=":", alpha=0.55, zorder=0)
+    ax.set_axisbelow(True)
+
+    fig.tight_layout()
+    plt.savefig(os.path.join(FIG_DIR, "Figure2_Tornado_OWSA.png"), bbox_inches="tight", pad_inches=0.14)
     plt.close()
 
-    # Figure 3
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(13, 5.2), gridspec_kw={"width_ratios": [1.15, 1.0]})
+    # === FIGURE 3: Threshold Analysis & Two-Way Break-Even Matrix ===
+    fig, (ax1, ax2) = plt.subplots(
+        1, 2, figsize=(13.0, 5.2),
+        gridspec_kw={"width_ratios": [1.12, 1.0], "wspace": 0.24},
+    )
+
+    # Panel A: One-Way Threshold Analysis
     ec_vec = np.linspace(0, 140000, 281)
-    ax1.plot(ec_vec / 1000, (res_base["C_A"] + res_base["P_err_A"] * ec_vec) / 1000, color=COL_A, lw=2.2, label="Model A (GP-led)")
-    ax1.plot(ec_vec / 1000, (res_base["C_C"] + res_base["P_err_C"] * ec_vec) / 1000, color=COL_C, lw=2.2, label=r"Model C (Hybrid, $FC_C$ = 0)")
-    ax1.plot(ec_vec / 1000, (res_base["C_C"] + 2000.0 + res_base["P_err_C"] * ec_vec) / 1000, color=COL_C, lw=1.8, ls="--", label=r"Model C (Hybrid, $FC_C$ = 200k/yr, $N$ = 100)")
-    ax1.plot(ec_vec / 1000, (res_base["C_B"] + res_base["P_err_B"] * ec_vec) / 1000, color=COL_B, lw=2.2, label="Model B (Localized FP-led, var. only)")
-    ax1.axvline(7.047, color=COL_C, lw=1.1, ls=":", alpha=0.85)
-    ax1.axvline(16.450, color=COL_C, lw=1.1, ls="-.", alpha=0.75)
-    ax1.annotate(r"$E^*$ = 7,047 THB" + "\n" + r"($FC_C$ = 0)", xy=(7.05, 5.16), xytext=(24, 34),
-                 arrowprops=dict(arrowstyle="->", color=COL_C, lw=1.2), fontsize=8.5, color=COL_C, fontweight="bold",
-                 bbox=dict(boxstyle="round,pad=0.2", fc="white", ec=COL_C, alpha=0.9))
-    ax1.annotate(r"$E^*$ = 16,450 THB" + "\n" + r"($FC_C$ = 200k/yr)", xy=(16.45, 9.20), xytext=(72, 13.5),
-                 arrowprops=dict(arrowstyle="->", color=COL_C, lw=1.2), fontsize=8.5, color=COL_C,
-                 bbox=dict(boxstyle="round,pad=0.2", fc="white", ec=COL_C, alpha=0.9))
+    y_A = (res_base["C_A"] + res_base["P_err_A"] * ec_vec) / 1000.0
+    y_C0 = (res_base["C_C"] + res_base["P_err_C"] * ec_vec) / 1000.0
+    fc_c_per_case = BASE["FC_C_new"] / BASE["N_ref"]
+    y_C200 = (res_base["C_C"] + fc_c_per_case + res_base["P_err_C"] * ec_vec) / 1000.0
+    y_B = (res_base["C_B"] + res_base["P_err_B"] * ec_vec) / 1000.0
+
+    ax1.plot(ec_vec / 1000.0, y_A, color=COL_A, lw=2.2, label="Model A (GP-led)")
+    ax1.plot(ec_vec / 1000.0, y_C0, color=COL_C, lw=2.2, label=r"Model C (Hybrid, $FC_C$ = 0)")
+    ax1.plot(ec_vec / 1000.0, y_C200, color=COL_C, lw=1.8, ls="--",
+             label=r"Model C (Hybrid, $FC_C$ = 200k/yr, $N$ = 100)")
+    ax1.plot(ec_vec / 1000.0, y_B, color=COL_B, lw=2.2, label="Model B (Localized FP-led, var. only)")
+
+    # Exact break-even intersection coordinates with drop-lines to x-axis (avoids cutting legend)
+    e_star_0 = be_c_vs_a_df.loc[be_c_vs_a_df["FC_C_THB_per_yr"] == 0, "BreakEven_E_star_C_vs_A_THB"].iloc[0] / 1000.0
+    y_star_0 = (res_base["C_A"] + res_base["P_err_A"] * (e_star_0 * 1000.0)) / 1000.0
+    e_star_200 = be_c_vs_a_df.loc[be_c_vs_a_df["FC_C_THB_per_yr"] == BASE["FC_C_new"], "BreakEven_E_star_C_vs_A_THB"].iloc[0] / 1000.0
+    y_star_200 = (res_base["C_A"] + res_base["P_err_A"] * (e_star_200 * 1000.0)) / 1000.0
+
+    ax1.plot([e_star_0, e_star_0], [0, y_star_0], color=COL_C, lw=1.1, ls=":", alpha=0.90)
+    ax1.plot([e_star_200, e_star_200], [0, y_star_200], color=COL_C, lw=1.1, ls="-.", alpha=0.85)
+    ax1.scatter([e_star_0, e_star_200], [y_star_0, y_star_200],
+                color="white", edgecolor=COL_C, s=38, lw=1.7, zorder=6)
+
+    ax1.annotate(
+        r"$E^*$ = 7,047 THB" + "\n" + r"($FC_C$ = 0)",
+        xy=(e_star_0, y_star_0), xytext=(22, 30.0),
+        arrowprops=dict(arrowstyle="->", color=COL_C, lw=1.2, connectionstyle="arc3,rad=0.14"),
+        fontsize=8.3, color=COL_C, fontweight="bold",
+        bbox=dict(boxstyle="round,pad=0.25", fc="white", ec=COL_C, lw=0.9, alpha=0.96),
+        zorder=7,
+    )
+    ax1.annotate(
+        r"$E^*$ = 16,450 THB" + "\n" + r"($FC_C$ = 200k/yr)",
+        xy=(e_star_200, y_star_200), xytext=(66, 12.8),
+        arrowprops=dict(arrowstyle="->", color=COL_C, lw=1.2, connectionstyle="arc3,rad=-0.10"),
+        fontsize=8.3, color=COL_C,
+        bbox=dict(boxstyle="round,pad=0.25", fc="white", ec=COL_C, lw=0.9, alpha=0.96),
+        zorder=7,
+    )
+
     ax1.set_xlim(0, 140)
+    ax1.set_ylim(0, 66)
     ax1.set_xlabel(r"Composite Discrepancy Cost, $E_{\mathrm{cost}}$ (Thousand 2025 THB)")
     ax1.set_ylabel("Expected Societal Cost per Case (Thousand 2025 THB)")
-    ax1.set_title(r"A. One-Way Threshold Analysis Across $E_{\mathrm{cost}}$")
-    ax1.legend(loc="upper left", frameon=True, facecolor="white", fontsize=8.2)
-    ax1.grid(ls=":", alpha=0.5)
+    ax1.set_title(
+        r"A. One-Way Threshold Analysis Across $E_{\mathrm{cost}}$" + "\n(Per Accepted Investigation)",
+        pad=10,
+    )
+    ax1.legend(loc="upper left", frameon=True, facecolor="white", edgecolor="#D0D5DD",
+               framealpha=0.96, fontsize=8.2)
+    ax1.grid(ls=":", alpha=0.55)
 
+    # Panel B: Two-Way Fixed-Cost Break-Even Matrix
     ax2.imshow(np.log10(matrix_inv), cmap="YlGnBu", aspect="auto")
-    ax2.set_xticks(range(len(ecost_list))); ax2.set_xticklabels([f"{e//1000}k" for e in ecost_list])
-    ax2.set_yticks(range(len(delta_fc_list))); ax2.set_yticklabels([f"{d/1e6:.1f}M" for d in delta_fc_list])
+    ax2.set_xticks(range(len(ecost_list)))
+    ax2.set_xticklabels([f"{e//1000}k" for e in ecost_list])
+    ax2.set_yticks(range(len(delta_fc_list)))
+    ax2.set_yticklabels([f"{d/1e6:.1f}M" for d in delta_fc_list])
+    ax2.set_xticks(np.arange(-0.5, len(ecost_list), 1), minor=True)
+    ax2.set_yticks(np.arange(-0.5, len(delta_fc_list), 1), minor=True)
+    ax2.grid(which="minor", color="white", linestyle="-", linewidth=1.6)
+    ax2.tick_params(which="minor", bottom=False, left=False)
+    for spine in ax2.spines.values():
+        spine.set_visible(True)
+        spine.set_color("#999999")
+        spine.set_linewidth(0.9)
+
     ax2.set_xlabel(r"Composite Discrepancy Cost, $E_{\mathrm{cost}}$ (2025 THB)")
     ax2.set_ylabel(r"Incremental Annual Fixed Cost, $\Delta FC$ (2025 THB/yr)")
-    ax2.set_title(r"B. Break-Even Annual Volume $N^*_{\mathrm{inv}}$ ($N^*_{\mathrm{aut}}$)" + "\nTransition from Model C to Model B")
+    ax2.set_title(
+        r"B. Break-Even Annual Volume $N^*_{\mathrm{inv}}$ ($N^*_{\mathrm{aut}}$)" + "\n(Transition from Model C to Model B)",
+        pad=10,
+    )
     for i in range(len(delta_fc_list)):
         for j in range(len(ecost_list)):
             n_inv = int(matrix_inv[i, j])
             n_aut = math.ceil(BASE["p_aut"] * n_inv)
-            txt_col = "white" if np.log10(n_inv) > 2.15 else "black"
-            ax2.text(j, i, f"{n_inv}\n({n_aut})", ha="center", va="center", color=txt_col, fontsize=8.5, fontweight="bold")
-    plt.suptitle("Figure 3. Threshold and Two-Way Fixed-Cost Break-Even Analyses", y=1.02, fontsize=12, fontweight="bold")
-    plt.tight_layout()
-    plt.savefig(os.path.join(FIG_DIR, "Figure3_Threshold_and_TwoWay_Matrix.png"), bbox_inches="tight")
+            txt_col = "white" if np.log10(n_inv) > 2.15 else "#111111"
+            ax2.text(j, i, f"{n_inv}\n({n_aut})", ha="center", va="center",
+                     color=txt_col, fontsize=8.8, fontweight="bold")
+
+    # Subtle highlight box on exploratory baseline cell (1.0M, 100k -> row=1, col=2)
+    ax2.add_patch(
+        patches.Rectangle((2 - 0.48, 1 - 0.48), 0.96, 0.96,
+                          fill=False, edgecolor="#D55E00", lw=2.0, zorder=5)
+    )
+
+    plt.savefig(os.path.join(FIG_DIR, "Figure3_Threshold_and_TwoWay_Matrix.png"), bbox_inches="tight", pad_inches=0.14)
     plt.close()
 
-    # Figure 4
+    # === FIGURE 4: PSA Cost-Optimality Probability Curves ===
     ec_grid = np.linspace(0, 300000, 301)
+    fc_c_per_case = BASE["FC_C_new"] / BASE["N_ref"]
+    fc_b_per_case = (BASE["FC_C_new"] + BASE["delta_FC_base"]) / BASE["N_ref"]
     p_c_fc0, p_c_fc200, p_opt_A, p_opt_B, p_opt_C = [], [], [], [], []
     for ec in ec_grid:
         tca = psa_res["C_A"] + psa_res["P_err_A"] * ec
         tcb = psa_res["C_B"] + psa_res["P_err_B"] * ec
         tcc = psa_res["C_C"] + psa_res["P_err_C"] * ec
-        p_c_fc0.append(np.mean(tcc < tca) * 100)
-        p_c_fc200.append(np.mean((tcc + 2000.0) < tca) * 100)
-        idx_fc = np.argmin(np.vstack([tca, tcb + 12000.0, tcc + 2000.0]), axis=0)
-        p_opt_A.append(np.mean(idx_fc == 0) * 100)
-        p_opt_B.append(np.mean(idx_fc == 1) * 100)
-        p_opt_C.append(np.mean(idx_fc == 2) * 100)
+        p_c_fc0.append(np.mean(tcc < tca) * 100.0)
+        p_c_fc200.append(np.mean((tcc + fc_c_per_case) < tca) * 100.0)
+        idx_fc = np.argmin(np.vstack([tca, tcb + fc_b_per_case, tcc + fc_c_per_case]), axis=0)
+        p_opt_A.append(np.mean(idx_fc == 0) * 100.0)
+        p_opt_B.append(np.mean(idx_fc == 1) * 100.0)
+        p_opt_C.append(np.mean(idx_fc == 2) * 100.0)
 
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(12.5, 5.0), sharey=True)
-    ax1.plot(ec_grid / 1000, p_c_fc0, color=COL_C, lw=2.3, label=r"Model C vs. A (Existing hub, $FC_C$ = 0)")
-    ax1.plot(ec_grid / 1000, p_c_fc200, color=COL_C, lw=2.0, ls="--", label=r"Model C vs. A (New hub, $FC_C$ = 200k/yr, $N$ = 100)")
-    ax1.axhline(95, color="#555555", lw=1.0, ls=":", label="95% probability benchmark")
-    ax1.axvline(100, color="#888888", lw=1.0, ls="-.", alpha=0.7)
-    ax1.text(105, 50, "Base-case\n" + r"$E_{\mathrm{cost}}$ = 100k", fontsize=8.5, color="#444444",
-             bbox=dict(boxstyle="round,pad=0.2", fc="white", ec="#cccccc", alpha=0.9))
+    fig, (ax1, ax2) = plt.subplots(
+        1, 2, figsize=(12.6, 5.0), sharey=True,
+        gridspec_kw={"wspace": 0.12},
+    )
+
+    # Panel A
+    ax1.plot(ec_grid / 1000.0, p_c_fc0, color=COL_C, lw=2.3,
+             label=r"Model C vs. A (Existing hub, $FC_C$ = 0)")
+    ax1.plot(ec_grid / 1000.0, p_c_fc200, color=COL_C, lw=2.0, ls="--",
+             label=r"Model C vs. A (New hub, $FC_C$ = 200k/yr, $N$ = 100)")
+    ax1.axhline(95, color="#555555", lw=1.05, ls=":", label="95% probability benchmark")
+    ax1.axvline(100, color="#777777", lw=1.05, ls="-.", alpha=0.75)
+    ax1.text(
+        106, 70, "Base-case\n" + r"$E_{\mathrm{cost}}$ = 100k",
+        fontsize=8.5, color="#333333",
+        bbox=dict(boxstyle="round,pad=0.25", fc="white", ec="#CCCCCC", alpha=0.95),
+    )
+    ax1.set_xlim(0, 300)
+    ax1.set_ylim(-2, 104)
+    ax1.set_xticks(range(0, 301, 50))
+    ax1.set_yticks(range(0, 101, 20))
     ax1.set_xlabel(r"Composite Discrepancy Cost, $E_{\mathrm{cost}}$ (Thousand 2025 THB)")
     ax1.set_ylabel("Probability of Being Cost-Optimal (%)")
-    ax1.set_title("A. Workforce-Constrained Rural Setting\n(Model C vs. Model A Only)")
-    ax1.set_ylim(-2, 104)
-    ax1.legend(loc="lower right", frameon=True, facecolor="white", fontsize=8.5)
-    ax1.grid(ls=":", alpha=0.5)
+    ax1.set_title("A. Workforce-Constrained Rural Setting\n(Model C vs. Model A Only)", pad=10)
+    ax1.legend(loc="lower right", frameon=True, facecolor="white", edgecolor="#D0D5DD",
+               framealpha=0.96, fontsize=8.4)
+    ax1.grid(ls=":", alpha=0.55)
 
-    ax2.plot(ec_grid / 1000, p_opt_A, color=COL_A, lw=2.2, label="Model A (GP-led Status Quo)")
-    ax2.plot(ec_grid / 1000, p_opt_C, color=COL_C, lw=2.2, label=r"Model C (Hybrid, $FC_C$ = 200k/yr)")
-    ax2.plot(ec_grid / 1000, p_opt_B, color=COL_B, lw=2.2, label=r"Model B (Localized FP, $\Delta FC$ = 1.0M/yr)")
-    ax2.axvline(100, color="#888888", lw=1.0, ls="-.", alpha=0.7)
+    # Panel B
+    ax2.plot(ec_grid / 1000.0, p_opt_A, color=COL_A, lw=2.2, label="Model A (GP-led Status Quo)")
+    ax2.plot(ec_grid / 1000.0, p_opt_C, color=COL_C, lw=2.2, label=r"Model C (Hybrid, $FC_C$ = 200k/yr)")
+    ax2.plot(ec_grid / 1000.0, p_opt_B, color=COL_B, lw=2.2, label=r"Model B (Localized FP, $\Delta FC$ = 1.0M/yr)")
+    ax2.axvline(100, color="#777777", lw=1.05, ls="-.", alpha=0.75)
+    ax2.text(
+        106, 70, "Base-case\n" + r"$E_{\mathrm{cost}}$ = 100k",
+        fontsize=8.5, color="#333333",
+        bbox=dict(boxstyle="round,pad=0.25", fc="white", ec="#CCCCCC", alpha=0.95),
+    )
+    ax2.set_xlim(0, 300)
+    ax2.set_xticks(range(0, 301, 50))
     ax2.set_xlabel(r"Composite Discrepancy Cost, $E_{\mathrm{cost}}$ (Thousand 2025 THB)")
-    ax2.set_title("B. Unconstrained Comparison with Amortized Fixed Cost\n" + r"(Reference District Volume $N$ = 100 Cases/Year)")
-    ax2.legend(loc="center right", frameon=True, facecolor="white", fontsize=8.5)
-    ax2.grid(ls=":", alpha=0.5)
-    plt.suptitle("Figure 4. Probabilistic Sensitivity Analysis: Cost-Optimality Probability Curves (10,000 Iterations)", y=1.02, fontsize=11.5, fontweight="bold")
-    plt.tight_layout()
-    plt.savefig(os.path.join(FIG_DIR, "Figure4_PSA_Cost_Optimality_Curves.png"), bbox_inches="tight")
+    ax2.set_title(
+        "B. Unconstrained Comparison with Amortized Fixed Cost\n"
+        + r"(Reference District Volume $N$ = 100 Cases/Year)",
+        pad=10,
+    )
+    ax2.legend(loc="center right", frameon=True, facecolor="white", edgecolor="#D0D5DD",
+               framealpha=0.96, fontsize=8.4)
+    ax2.grid(ls=":", alpha=0.55)
+
+    plt.savefig(os.path.join(FIG_DIR, "Figure4_PSA_Cost_Optimality_Curves.png"), bbox_inches="tight", pad_inches=0.14)
     plt.close()
 
     print(f"[DONE] All tables saved to {TABLE_DIR}/ and 300 DPI figures saved to {FIG_DIR}/.")
